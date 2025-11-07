@@ -1,10 +1,14 @@
 package online.sasazan.journalApp.controller;
 
 import online.sasazan.journalApp.entity.User;
+import online.sasazan.journalApp.repository.UserRepository;
 import online.sasazan.journalApp.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,66 +18,32 @@ import java.util.List;
 public class UserController {
     @Autowired
     private UserService userService;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @Autowired
+    private UserRepository userRepository;
 
-    @GetMapping
-    private ResponseEntity<?> getAllUsers(){
-        List<User> allUsers = userService.getAll();
-        if(allUsers!= null){
-            return new ResponseEntity<>(
-                    allUsers,
-            HttpStatus.OK
-                    );
-        }
-        return new ResponseEntity<>(
-                HttpStatus.NOT_FOUND
-        );
-    }
-    @PostMapping
-    private ResponseEntity<?> createUser(@RequestBody User user){
-        try {
-            User userNameInDb = userService.findByUserName(user.getUserName());
-            if (!userNameInDb.getUserName().isEmpty() && userNameInDb.getUserName().equals(user.getUserName())){
-                return new ResponseEntity<>(
-                        "user name already exists!",
-                        HttpStatus.BAD_REQUEST
-                );
-            }
-            userService.saveEntry(user);
-            return new ResponseEntity<>(
-                    user,
-                    HttpStatus.CREATED
-            );
-        } catch (Exception e) {
-            return new ResponseEntity<>(
-                    HttpStatus.BAD_REQUEST
-            );
-        }
-
-    }
-
-    @PutMapping("/{userName}")
-    private ResponseEntity<?> updateUser(@RequestBody User user, @PathVariable String userName){
+    @PutMapping
+    private ResponseEntity<?> updateUser(@RequestBody User user){
         try{
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String userName = authentication.getName();
             User userInDb = userService.findByUserName(userName);
-            if(userInDb!= null){
-                if(!userInDb.getUserName().equals(user.getUserName())) {
+            if(!userInDb.getUserName().equals(user.getUserName())) {
                     userInDb.setUserName(user.getUserName());
-                }
-                if (!userInDb.getPassword().equals(user.getPassword())){
-                    userInDb.setPassword(user.getPassword());
-                }
-                userService.saveEntry(userInDb);
-                return new ResponseEntity<>(
-                        "user updated successfully",
-                        HttpStatus.OK
-                );
             }
-            else{
-                return new ResponseEntity<>(
-                        "user not found!",
-                        HttpStatus.NOT_FOUND
-                );
+            // update password only when it is given
+            if (user.getPassword() != null && !user.getPassword().isBlank()) {
+                userInDb.setPassword(user.getPassword());
             }
+
+            userService.saveEntry(userInDb);
+
+            return new ResponseEntity<>(
+                    "user updated successfully",
+                    HttpStatus.OK
+            );
+
         }
         catch (Exception e){
             return new ResponseEntity<>(
@@ -83,6 +53,15 @@ public class UserController {
     }
 
 
+    @DeleteMapping
+    public ResponseEntity<?> deleteUserById(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        userRepository.deleteByUserName(authentication.getName());
+        return new ResponseEntity<>(
+                "User deleted Successfully",
+                HttpStatus.OK
+        );
+    }
 
 
 }

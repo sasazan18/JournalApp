@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @RestController
-@RequestMapping("/journal-api")
+@RequestMapping("/journal")
 public class JournalEntryControllerV2 {
 
     @Autowired
