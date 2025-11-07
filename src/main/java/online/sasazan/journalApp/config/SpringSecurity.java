@@ -35,9 +35,9 @@ public class SpringSecurity {
                 // Authorization Rules
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/journal/**", "/user/**").authenticated()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().permitAll()
                 )
-
                 // Use HTTP Basic Authentication (for now)
                 .httpBasic(Customizer.withDefaults())
 
@@ -53,12 +53,11 @@ public class SpringSecurity {
         return new BCryptPasswordEncoder();
     }
 
-    // ✅ Authentication Provider (modern replacement for configure(AuthenticationManagerBuilder))
+    // Authentication Provider
     @Bean
     public AuthenticationProvider authenticationProvider(PasswordEncoder encoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(encoder);
         return provider;
     }
-
 }

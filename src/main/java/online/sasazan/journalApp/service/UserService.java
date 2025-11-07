@@ -21,7 +21,7 @@ public class UserService {
     private static final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public void saveEntry(User user){
-//        user.setPassword(passwordEncoder.encode(user.getPassword()));
+//      user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRoles(Arrays.asList("USER"));
         userRepository.save(user);
     }
@@ -37,5 +37,9 @@ public class UserService {
     }
     public User findByUserName(String userName){
         return userRepository.findByUserName(userName);
+    }
+    public void saveAdmin(User user){
+        user.setRoles(Arrays.asList("USER", "ADMIN"));
+        userRepository.save(user);
     }
 }
