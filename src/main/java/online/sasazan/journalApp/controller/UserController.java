@@ -34,7 +34,8 @@ public class UserController {
             }
             // update password only when it is given
             if (user.getPassword() != null && !user.getPassword().isBlank()) {
-                userInDb.setPassword(user.getPassword());
+                userInDb.setPassword(passwordEncoder.encode(user.getPassword()));
+                // user.setPassword(passwordEncoder.encode(user.getPassword()));
             }
 
             userService.saveEntry(userInDb);
